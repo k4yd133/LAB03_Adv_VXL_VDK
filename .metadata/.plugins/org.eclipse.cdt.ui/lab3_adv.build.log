@@ -1,0 +1,23 @@
+01:25:29 **** Incremental Build of configuration Debug for project lab3_adv ****
+make -j4 all 
+arm-none-eabi-gcc "../Core/Src/fsm_traffic_light.c" -mcpu=cortex-m3 -std=gnu11 -g3 -DDEBUG -DUSE_HAL_DRIVER -DSTM32F103x6 -c -I../Core/Inc -I../Drivers/STM32F1xx_HAL_Driver/Inc -I../Drivers/STM32F1xx_HAL_Driver/Inc/Legacy -I../Drivers/CMSIS/Device/ST/STM32F1xx/Include -I../Drivers/CMSIS/Include -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -MMD -MP -MF"Core/Src/fsm_traffic_light.d" -MT"Core/Src/fsm_traffic_light.o" --specs=nano.specs -mfloat-abi=soft -mthumb -o "Core/Src/fsm_traffic_light.o"
+arm-none-eabi-gcc -o "lab3_adv.elf" @"objects.list"   -mcpu=cortex-m3 -T"C:\Users\tuhoang\Lab3_Adv\lab3_adv\STM32F103C6UX_FLASH.ld" --specs=nosys.specs -Wl,-Map="lab3_adv.map" -Wl,--gc-sections -static --specs=nano.specs -mfloat-abi=soft -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: lab3_adv.elf
+ 
+arm-none-eabi-size   lab3_adv.elf 
+arm-none-eabi-objdump -h -S  lab3_adv.elf  > "lab3_adv.list"
+arm-none-eabi-objcopy  -O ihex  lab3_adv.elf  "lab3_adv.hex"
+arm-none-eabi-objcopy  -O binary  lab3_adv.elf  "lab3_adv.bin"
+   text	   data	    bss	    dec	    hex	filename
+  18496	    216	   1992	  20704	   50e0	lab3_adv.elf
+Finished building: default.size.stdout
+Finished building: lab3_adv.hex
+ 
+Finished building: lab3_adv.bin
+Finished building: lab3_adv.list
+ 
+ 
+ 
+
+01:25:37 Build Finished. 0 errors, 0 warnings. (took 7s.771ms)
+

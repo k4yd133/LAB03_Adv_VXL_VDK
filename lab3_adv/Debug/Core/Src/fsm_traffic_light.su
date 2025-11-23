@@ -1,0 +1,12 @@
+fsm_traffic_light.c:32:6:UART_SendString	16	static
+fsm_traffic_light.c:38:6:setTrafficLights	24	static
+fsm_traffic_light.c:49:11:getCurrentMode	4	static
+fsm_traffic_light.c:53:5:getCounterMain	4	static
+fsm_traffic_light.c:61:6:fsm_mode_confirm_fix	16	static
+fsm_traffic_light.c:88:6:fsm_for_mode_processing	16	static
+fsm_traffic_light.c:226:6:Print_Current_Mode_Info	176	static
+fsm_traffic_light.c:302:6:SCH_Task_ButtonReading	8	static
+fsm_traffic_light.c:307:6:SCH_Task_FSMProcessing	8	static
+fsm_traffic_light.c:312:6:SCH_Task_1s_Update	8	static
+fsm_traffic_light.c:339:6:SCH_Task_Blink500ms	4	static
+fsm_traffic_light.c:350:6:fsm_for_traffic_light	24	static

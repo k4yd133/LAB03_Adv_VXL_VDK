@@ -1,0 +1,147 @@
+/*
+ * scheduler.c
+ *
+ *  Created on: Oct 26, 2025
+ *      Author: tuhoang
+ */
+#include "scheduler.h"
+
+// --- Biến Toàn Cục Heap ---
+sTask SCH_tasks_G[SCH_MAX_TASKS];
+volatile uint32_t g_CurrentTick = 0; // Global Tick
+volatile uint32_t g_HeapSize = 0;    // Heap size
+uint32_t g_NextTaskID = 1;           // ID cho tác vụ mới
+
+// --- Hàm Heap Cơ bản ---
+void SwapTask(uint32_t index1, uint32_t index2) {
+    sTask temp = SCH_tasks_G[index1];
+    SCH_tasks_G[index1] = SCH_tasks_G[index2];
+    SCH_tasks_G[index2] = temp;
+}
+
+void HeapifyUp(uint32_t index) {
+    uint32_t parent = (index - 1) / 2;
+    // theo RunAtTick (Deadline nhỏ nhất)
+    while (index != 0 && SCH_tasks_G[index].RunAtTick < SCH_tasks_G[parent].RunAtTick) {
+        SwapTask(index, parent);
+        index = parent;
+        parent = (index - 1) / 2;
+    }
+}
+
+void HeapifyDown(uint32_t index) {
+    uint32_t left = 2 * index + 1;
+    uint32_t right = 2 * index + 2;
+    uint32_t smallest = index;
+
+    if (left < g_HeapSize && SCH_tasks_G[left].RunAtTick < SCH_tasks_G[smallest].RunAtTick) {
+        smallest = left;
+    }
+    if (right < g_HeapSize && SCH_tasks_G[right].RunAtTick < SCH_tasks_G[smallest].RunAtTick) {
+        smallest = right;
+    }
+
+    if (smallest != index) {
+        SwapTask(index, smallest);
+        HeapifyDown(smallest);
+    }
+}
+
+void SCH_Init(void) {
+    // Dọn dẹp Heap
+    g_HeapSize = 0;
+    g_CurrentTick = 0;
+    g_NextTaskID = 1;
+}
+
+void SCH_Update(void) {
+	g_CurrentTick += SCHEDULER_TICK_MS;
+}
+
+uint32_t SCH_Add_Task(void (*pFunction)(), uint32_t DELAY, uint32_t PERIOD) {
+    if (g_HeapSize >= SCH_MAX_TASKS) {
+        return NO_TASK_ID; // Heap đầy
+    }
+
+    uint32_t newIndex = g_HeapSize;
+    uint32_t ms_delay = DELAY * SCHEDULER_TICK_MS;
+
+    // 1. (Deadline) calculate
+    SCH_tasks_G[newIndex].RunAtTick = g_CurrentTick + ms_delay;
+
+    // 2. fill in in4
+    SCH_tasks_G[newIndex].pTask = pFunction;
+    SCH_tasks_G[newIndex].Period = PERIOD;
+    SCH_tasks_G[newIndex].TaskID = g_NextTaskID++;
+
+    // 3. add to Heap và rearrange (O(log n))
+    g_HeapSize++;
+    HeapifyUp(newIndex);
+
+    return SCH_tasks_G[newIndex].TaskID;
+}
+
+uint8_t SCH_Delete_Task(uint32_t taskID) {
+    uint32_t Index = 0;
+
+    while (Index < g_HeapSize && SCH_tasks_G[Index].TaskID != taskID) {
+        Index++;
+    }
+
+    if (Index == g_HeapSize) {
+        return RETURN_ERROR; // Không tìm thấy
+    }
+
+    // Xóa + Đổi chỗ với phần tử cuối và giảm kích thước Heap
+    g_HeapSize--;
+    if (Index < g_HeapSize) {
+        // Thay thế bằng phần tử cuối
+        SCH_tasks_G[Index] = SCH_tasks_G[g_HeapSize];
+        // Sau đó HeapifyUp hoặc HeapifyDown để sửa lại Heap
+        if (SCH_tasks_G[Index].RunAtTick < SCH_tasks_G[(Index - 1) / 2].RunAtTick) {
+            HeapifyUp(Index);
+        } else {
+            HeapifyDown(Index);
+        }
+    }
+
+    // Reset phần tử cuối cùng
+    SCH_tasks_G[g_HeapSize].pTask = NULL;
+
+    return RETURN_NORMAL;
+}
+
+void SCH_Dispatch_Tasks(void) {
+    sTask taskToRun;
+
+    // Vòng lặp kiểm tra Root Heap (Tác vụ gần nhất)
+    while (g_HeapSize > 0 && SCH_tasks_G[0].RunAtTick <= g_CurrentTick) {
+
+        // 1. Trích xuất tác vụ gốc (O(1))
+        taskToRun = SCH_tasks_G[0];
+
+        // 2. Chạy tác vụ
+        (*taskToRun.pTask)();
+
+        // Đặt lại gốc Heap (Phần tử cuối lên gốc) và sắp xếp lại (O(log n))
+        SCH_tasks_G[0] = SCH_tasks_G[g_HeapSize - 1];
+        g_HeapSize--;
+        if (g_HeapSize > 0) {
+            HeapifyDown(0);
+        }
+
+        // 4. Lập lịch lại nếu là tác vụ định kỳ
+        if (taskToRun.Period > 0) {
+        	uint32_t ms_period = taskToRun.Period * SCHEDULER_TICK_MS;
+
+            // Chống "Task Drift" (Lỗi trôi dạt) bằng cách cộng Period vào Deadline cũ
+            taskToRun.RunAtTick += ms_period;
+
+            // Thêm lại vào Heap (O(log n))
+            SCH_tasks_G[g_HeapSize] = taskToRun;
+            g_HeapSize++;
+            HeapifyUp(g_HeapSize - 1);
+        }
+        // Nếu Period = 0, tác vụ đã bị xóa khỏi Heap và không được thêm lại.
+    }
+}

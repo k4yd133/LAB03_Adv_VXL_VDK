@@ -1,0 +1,17 @@
+/*
+ * global.h
+ *
+ *  Created on: Nov 20, 2025
+ *      Author: tuhoang
+ */
+
+#ifndef INC_GLOBAL_H_
+#define INC_GLOBAL_H_
+
+#define SCHEDULER_TICK_MS 10
+#define RETURN_ERROR      0
+#define RETURN_NORMAL     1
+extern int blink;
+extern int blink_counter;
+
+#endif /* INC_GLOBAL_H_ */

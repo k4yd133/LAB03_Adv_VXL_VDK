@@ -1,0 +1,7 @@
+display7seg.c:28:6:display7SEG	16	static
+display7seg.c:40:6:updateBufferNormal	16	static
+display7seg.c:47:6:updateBufferSetting	16	static
+display7seg.c:55:13:disableAllDigits	8	static
+display7seg.c:63:13:enableDigit	16	static
+display7seg.c:73:6:update7SEG	24	static
+display7seg.c:95:6:SCH_Task_7SEG_Scan	16	static

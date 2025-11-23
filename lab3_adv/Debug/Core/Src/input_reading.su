@@ -1,0 +1,4 @@
+input_reading.c:23:22:read_button_pin	16	static
+input_reading.c:32:6:button_init	16	static
+input_reading.c:43:6:button_reading	16	static
+input_reading.c:64:9:is_button_pressed	16	static
